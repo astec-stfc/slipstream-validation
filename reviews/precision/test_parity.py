@@ -149,15 +149,22 @@ def test_accelerator_float32_tau_of_the_default_kernel(record_property):
     check(record_property, "cuda", "f32", "default", ("tau",))
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "astec-stfc/slipstream#65: in double-single, the kick of a corrector given in its ElementSpec is dropped without an error.  A fix that "
-    "refuses the lattice instead will fail this mark with NotImplementedError."))
+# The mark follows the Slipstream under test, as for #62: the fix of #65 makes the constructor refuse the lattice.
+DS_BEFORE_65 = "corrector kicks not supported" not in inspect.getsource(RingMap.__init__)
+
+
+@pytest.mark.xfail(DS_BEFORE_65, strict=True, raises=AssertionError, reason=(
+    "astec-stfc/slipstream#65: in double-single, the kick of a corrector given in its ElementSpec is dropped without an error."))
 @pytest.mark.parametrize("precision", ["ds-full", "ds-hybrid"])
-def test_double_single_applies_a_corrector_kick(precision):
+def test_double_single_applies_or_refuses_a_corrector_kick(precision):
     """A path that does not implement an element must say so, not skip it."""
     spec, state = [E("K", "hkick", 0.2, kick_x=1e-3)], particles()
     ref = RingMap(spec, 6e8, device="cpu", dtype=F64).turn(state)
-    ring = RingMap(spec, 6e8, device="cpu", double_single=precision.removeprefix("ds-"))
+    try:
+        ring = RingMap(spec, 6e8, device="cpu", double_single=precision.removeprefix("ds-"))
+    except NotImplementedError as refusal:
+        assert "corrector" in str(refusal)
+        return
     assert differences(ring.track(state, 1, aperture=(1.0, 1.0)).state, ref)["px"] < LIMIT[precision]
 
 

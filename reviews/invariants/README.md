@@ -25,7 +25,10 @@ a correct drift at 5 MeV misses the condition by 2e-6.
 | sum of `log det M` along an orbit; symplectic error at every turn | bends, sextupole, octupole; 2000 and 100 000 turns | 1e-14 per turn; 1e-12 | target |
 | fitted drift of the Courant-Snyder invariant of the tracked orbit | linear lattice; 2000 and 100 000 turns | 1e-10 over the run | target |
 
-## Known failures (strict `xfail`: a fix shows up as a failure of the mark)
+## Known failures
+
+Each is a strict `xfail` on a Slipstream without the fix. The marks follow the code under test, because the nightly runs two branches
+that need not have the same fixes; with a fix the row has to pass.
 
 Measured on 28 November 2026 at Slipstream `86f31e6`, CPU float64, one element of 1 m with 0.2 rad. The elegant column is 2026.3.0 on
 the same lattice file, by central differences (noise about 5e-10).
