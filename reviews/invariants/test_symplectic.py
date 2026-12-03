@@ -5,6 +5,7 @@ canonical partner of tau is minus E / (p0 c), not delta, so a one-turn Jacobian 
 T = diag(1, 1, 1, 1, 1, beta(delta)) and must satisfy M_c^T J M_c = J, where J is [[0, s], [-s, 0]] per pair with s = +1, +1, -1.
 A determinant of 1 is necessary and not sufficient: a kick that is not the gradient of a potential keeps the volume.
 """
+import inspect
 import math
 import pathlib
 import sys
@@ -14,6 +15,7 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("slipstream")
 
+from slipstream.tracking.native import elements  # noqa: E402
 from slipstream.tracking.native.lattice_import import ElementSpec as E  # noqa: E402
 from slipstream.tracking.native.ring import RingMap  # noqa: E402
 
@@ -108,7 +110,12 @@ def test_documented_approximation_has_not_grown(spec, energy_eV, limit):
     assert symplectic_error(canonical_jacobians(ring_of([spec], energy_eV), STATES)) < limit
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
+# The marks of #64 and #65 follow the Slipstream under test, because the nightly runs two branches that need not have the same fixes.
+BEFORE_64 = not hasattr(elements, "_curved_frame_terms")                   # the terms that the fix of #64 adds
+BEFORE_65 = "dv / 6" not in inspect.getsource(elements._corrector_kick)    # the path-length term that the fix of #65 adds
+
+
+@pytest.mark.xfail(BEFORE_64, strict=True, raises=AssertionError, reason=(
     "astec-stfc/slipstream#64: the bend kick is dpx = -ds (1 + h x) Fy, dpy = ds (1 + h x) Fx with a straight-magnet field, so "
     "d(dpx)/dy - d(dpy)/dx = -ds h Fx.  The curvature terms of elegant's default CSBEND (NONLINEAR=1) are missing.  The error grows "
     "off the reference orbit and does not fall with more slices; the determinant stays 1."))
@@ -117,7 +124,7 @@ def test_combined_function_bend_is_symplectic(strength):
     assert symplectic_error(canonical_jacobians(ring_of([E("B", "bend", 1.0, angle=0.2, **strength)]), STATES)) < EXACT
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
+@pytest.mark.xfail(BEFORE_65, strict=True, raises=AssertionError, reason=(
     "astec-stfc/slipstream#65: the path length of a thick corrector is taken from the entrance slopes only, so the term kick * x' * L / 2 "
     "is missing from the time of flight.  elegant has it and is at 1.5e-6, the level of a thin corrector."))
 def test_thick_corrector_is_no_worse_than_a_thin_one():

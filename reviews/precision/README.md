@@ -39,7 +39,8 @@ Largest difference of a coordinate over 256 particles, divided by its largest re
 2026, while `develop` has it): float32 `tau` of the torch maps. The mark follows the code under test and is strict there.
 
 [astec-stfc/slipstream#65](https://github.com/astec-stfc/slipstream/issues/65): double-single drops the kick of a corrector without an
-error (`px` stays at its entrance value). Strict `xfail`. The Warp ring kernel refuses correctors and the torch map runs instead.
+error (`px` stays at its entrance value). Strict `xfail` while the code under test lacks the fix; with it, double-single refuses the
+lattice and the gate accepts that refusal. The Warp ring kernel refuses correctors and the torch map runs instead.
 
 [astec-stfc/slipstream#62](https://github.com/astec-stfc/slipstream/issues/62): the Warp ring kernel loses the change of `tau` in
 float32 (relative error 1.1e-4 against 4.7e-7 on the eager path). That is the default CUDA ring path. Strict `xfail` on the GPU and
