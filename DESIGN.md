@@ -30,7 +30,8 @@ come from what Slipstream does.
 ## 3. Can the simcodes image give the same data on another PC?
 
 Yes for accuracy, and for most of the codes. Not for everything, and not for timing. Measured on this PC on 6 November 2026
-(`ghcr.io/astec-stfc/simcodes-docker:master`, 16.7 GB, `docker run`, nothing built):
+(`ghcr.io/astec-stfc/simcodes-docker:master`, 16.7 GB, `docker run`, nothing built).  That image is no longer published: the one
+pinned since 5 December 2026 has no ASTRA, a CPU torch and elegant 2026.4.0 (`docker/Dockerfile`):
 
 | Piece | In the image | Same as the paper's run? | Consequence |
 | --- | --- | --- | --- |

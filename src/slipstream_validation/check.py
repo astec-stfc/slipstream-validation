@@ -52,7 +52,7 @@ ALIASES = {("slipstream", "cpu-f64-o6q8s1b8"): ("slipstream", "cuda-f64-o6q8s1b8
 NOREF_OK = {("sc_drift", "astra", "cpu-f64-3d64h1.4"),
             ("sc_drift", "opalx", "cpu-f64-open32h40"), ("sc_drift", "opalx", "cpu-f64-open64h40")}   # OPAL-X: added 10 November 2026, after the archived campaign
 
-_ELEGANT_BUILD = ("the image's elegant (2026.4.0; 2026.1.0 gave the same) differs from the paper's 2026.3.0: 2026.1.0's finite-difference Jacobian was "
+_ELEGANT_BUILD = ("the image's elegant (2026.4.0, 5 December 2026; 2026.1.0 gave the same) differs from the paper's 2026.3.0: 2026.1.0's finite-difference Jacobian was "
                   "7.6e-9 (absolute) away (endpoint state 6e-14); the worst-column error of Slipstream is 4.7e-5 against 2026.3.0 and 2.1e-5 against "
                   "the image's, the difference of two numbers that small; native 2026.3.0 with this worker reproduces the archived row exactly")
 # Metrics that differ between hosts by more than the floor of their case: (case, metric) -> floor.  Ratchets from a measured spread.
@@ -155,8 +155,10 @@ def compare(tag: str, case: str, results: pathlib.Path) -> int:
     spec = CASES[case]
     need = REFERENCE.get(case)
     if need and not any(k in ran(results, tag, case) for k in need):
-        print(f"\n{case}: skipped, the campaign has no reference rung ({' or '.join(c + '/' + n for c, n in need)}); rerun with it to compare")
-        return 0
+        tried = any((results / tag / case / c / n).is_dir() for c, n in need)    # run and failed, not left out on purpose
+        print(f"\n{case}: {'FAILED' if tried else 'skipped'}, the campaign has no reference rung "
+              f"({' or '.join(c + '/' + n for c, n in need)}); rerun with it to compare")
+        return int(tried)
     r = subprocess.run([sys.executable, str(BENCH / ANALYSIS[case]), "--campaign", tag, "--case", case], capture_output=True, text=True,
                        env={**os.environ, "SSV_RESULTS": str(results), "PYTHONDONTWRITEBYTECODE": "1"})
     if r.returncode:
