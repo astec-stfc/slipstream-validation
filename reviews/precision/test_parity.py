@@ -9,7 +9,6 @@ An accelerator is used when torch sees one: ROCm presents itself as ``torch.cuda
 Differences are the largest absolute difference of a coordinate over the particles, divided by its largest reference value.
 """
 import functools
-import inspect
 import os
 import shutil
 
@@ -18,7 +17,6 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("slipstream")
 
-from slipstream.tracking.native import elements, ring_warp  # noqa: E402
 from slipstream.tracking.native.collective import csr_steady_state_delta_kick_fast  # noqa: E402
 from slipstream.tracking.native.lattice_import import ElementSpec as E  # noqa: E402
 from slipstream.tracking.native.ring import RingMap  # noqa: E402
@@ -32,16 +30,6 @@ if ACCEL:
     torch.cuda.set_per_process_memory_fraction(0.5)   # the tests need megabytes; never spill the card into host memory
 if os.name == "nt":
     os.environ.setdefault("CXX", "clang-cl")          # torch.compile on Windows (AGENTS.md)
-
-
-# The marks of #62 and #59 follow the Slipstream under test, because the nightly runs two branches that need not have the same fixes.
-WARP_TAU = ("astec-stfc/slipstream#62: ring_warp.py still forms the change of tau as arc / beta - ds / beta0, the difference of two "
-            "nearly equal lengths that Slipstream #59 removed from the torch maps (elements._delay).  float32 on the Warp kernel loses tau.")
-WARP_HAS_62 = "arc * inv_beta - ds * inv_beta0" in inspect.getsource(ring_warp)
-
-# float32 tau of the torch maps: fixed by astec-stfc/slipstream#59, which a branch has once it has `elements._delay`
-TAU_BEFORE_59 = pytest.mark.xfail(not hasattr(elements, "_delay"), strict=True, raises=AssertionError,
-                                  reason="astec-stfc/slipstream#59: this Slipstream does not have the float32 tau fix yet")
 
 
 def accelerator(test):
@@ -108,7 +96,6 @@ def test_cpu_ring(record_property, precision, kernel, coords):
     check(record_property, "cpu", precision, kernel, coords)
 
 
-@TAU_BEFORE_59
 def test_cpu_float32_tau(record_property):
     check(record_property, "cpu", "f32", "eager", ("tau",))
 
@@ -126,7 +113,7 @@ def test_accelerator_ring(record_property, precision, kernel):
 
 
 @accelerator
-@pytest.mark.parametrize("precision,kernel", [("f64", "eager"), ("f64", "default"), pytest.param("f32", "eager", marks=TAU_BEFORE_59)])
+@pytest.mark.parametrize("precision,kernel", [("f64", "eager"), ("f64", "default"), ("f32", "eager")])
 def test_accelerator_tau(record_property, precision, kernel):
     check(record_property, "cuda", precision, kernel, ("tau",))
 
@@ -139,22 +126,11 @@ def test_accelerator_double_single_ring(record_property, precision):
     check(record_property, "cuda", precision, "default", ("x", "px", "y", "py", "delta"))
 
 
-def warp_ring_active():
-    return ACCEL is not None and RingMap(CELL, 6e8, device="cuda", dtype=F32)._warp_params is not None
-
-
 @accelerator
-@pytest.mark.xfail(WARP_HAS_62 and warp_ring_active(), strict=True, raises=AssertionError, reason=WARP_TAU)
 def test_accelerator_float32_tau_of_the_default_kernel(record_property):
     check(record_property, "cuda", "f32", "default", ("tau",))
 
 
-# The mark follows the Slipstream under test, as for #62: the fix of #65 makes the constructor refuse the lattice.
-DS_BEFORE_65 = "corrector kicks not supported" not in inspect.getsource(RingMap.__init__)
-
-
-@pytest.mark.xfail(DS_BEFORE_65, strict=True, raises=AssertionError, reason=(
-    "astec-stfc/slipstream#65: in double-single, the kick of a corrector given in its ElementSpec is dropped without an error."))
 @pytest.mark.parametrize("precision", ["ds-full", "ds-hybrid"])
 def test_double_single_applies_or_refuses_a_corrector_kick(precision):
     """A path that does not implement an element must say so, not skip it."""
@@ -196,7 +172,6 @@ def test_warp_ring_kernel_on_cpu(record_property, precision, coords):
         assert found[c] < LIMIT[precision], f"{c}: {found[c]:.2e}"
 
 
-@pytest.mark.xfail(WARP_HAS_62, strict=True, raises=AssertionError, reason=WARP_TAU)
 def test_warp_ring_kernel_float32_tau_on_cpu():
     assert differences(warp_on_cpu("f32"), track("cpu", "f64", "eager"))["tau"] < LIMIT["f32"]
 
