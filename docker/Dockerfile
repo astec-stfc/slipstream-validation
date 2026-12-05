@@ -1,5 +1,5 @@
-# The validation image: the simcodes image (ASTRA, elegant, Pelegant, CSRTrack, OPAL, Genesis, and in its Python Ocelot,
-# Xsuite, Cheetah, MAD-X, Bmad/Tao, Wake-T, torch with CUDA 13, numpy, scipy, h5py, pandas, PyYAML) plus pytest and soliday.sdds,
+# The validation image: the simcodes image (elegant, Pelegant, OPAL, Genesis, and in its Python Ocelot, Xsuite, Cheetah,
+# Bmad/Tao, Wake-T, a CPU build of torch, numpy, scipy, h5py, pandas) plus pytest, soliday.sdds and ASTRA,
 # plus one conda environment per extra code, built from envs/*.yml with micromamba: Bmad-X, SciBmad (which brings its own Julia 1.12) and
 # HELIX.  One image, one image id in every campaign; the environments do not touch the base Python.
 #
@@ -13,18 +13,25 @@
 #
 # `--target core` stops before the extra environments (the simcodes codes only); the nightly workflow builds that.
 #
-# The base is pinned by digest, because `:master` moves: this is the image of the campaigns from 6 November 2026 on.  To move it,
-# change the digest, rebuild, run a campaign and `check compare` it.
+# The base is pinned by digest, because `:master` moves: this is `:master` of 4 December 2026.  The campaigns of 6 November to
+# 29 November 2026 ran on an older base (sha256:b4ed6130...), which is no longer published.  To move it, change the digest,
+# rebuild, run a campaign and `check compare` it.
 #
-# Add --gpus all to run on an NVIDIA card (needs the NVIDIA container toolkit; Docker Desktop on Windows passes the card
-# through WSL 2).  Rebuild only when a code or a dependency changes; the extra environments are the last layers, so a change to
-# one yml rebuilds them and not the base.
-ARG SIMCODES_IMAGE=ghcr.io/astec-stfc/simcodes-docker@sha256:b4ed6130ec5dd9fe80eab0e5dc4477cea02af401ac4f76fae9fd186025cdbf8a
+# ASTRA is not in the base: DESY's licence does not allow redistributing it.  The build fetches it from DESY and checks it
+# against the checksum of the copy in the old base, so do not push an image built from this file to a registry.  If DESY ships a
+# new ASTRA the build fails: change the checksum, run a campaign and `check compare` it.
+#
+# GPU runs: the base's torch is a CPU build, so --gpus all alone is not enough; install a CUDA torch on top.
+# Rebuild only when a code or a dependency changes; the extra environments are the last layers, so a change to one yml
+# rebuilds them and not the base.
+ARG SIMCODES_IMAGE=ghcr.io/astec-stfc/simcodes-docker@sha256:ff1ceaffeb805d274a753f029c43a97d90e212916f7010aea22f5df79122421e
 FROM ${SIMCODES_IMAGE} AS core
 
 # soliday.sdds is Slipstream's [sdds] extra, installed by its CI too
 RUN pip install --no-cache-dir pytest==9.2.0 soliday.sdds==5.7.6
 ENV MPLBACKEND=Agg
+ADD --chmod=755 --checksum=sha256:6a2fea8b1f654467f74dcdf01ba1c9cdc1e8dff3e0e8e86ed658c4d2a8713741 \
+    https://www.desy.de/~mpyflo/Astra_for_64_Bit_Linux/Astra /simcodes/Astra-serial/Astra
 # elegant, the SDDS tools its worker calls, and ASTRA; the benchmark workers read these two variables
 ENV PATH=/simcodes/SDDS/bin/Linux-x86_64:/simcodes/elegant/bin/Linux-x86_64:$PATH
 ENV BENCH_ELEGANT_EXE=elegant BENCH_ASTRA_EXE=/simcodes/Astra-serial/Astra
