@@ -52,9 +52,9 @@ ALIASES = {("slipstream", "cpu-f64-o6q8s1b8"): ("slipstream", "cuda-f64-o6q8s1b8
 NOREF_OK = {("sc_drift", "astra", "cpu-f64-3d64h1.4"),
             ("sc_drift", "opalx", "cpu-f64-open32h40"), ("sc_drift", "opalx", "cpu-f64-open64h40")}   # OPAL-X: added 10 November 2026, after the archived campaign
 
-_ELEGANT_BUILD = ("the image's elegant 2026.1.0 gives a finite-difference Jacobian 7.6e-9 (absolute) away from the paper's 2026.3.0 (endpoint state "
-                  "6e-14); the worst-column error of Slipstream is 4.7e-5 against 2026.3.0 and 2.1e-5 against 2026.1.0, the difference of two "
-                  "numbers that small; native 2026.3.0 with this worker reproduces the archived row exactly")
+_ELEGANT_BUILD = ("the image's elegant (2026.4.0; 2026.1.0 gave the same) differs from the paper's 2026.3.0: 2026.1.0's finite-difference Jacobian was "
+                  "7.6e-9 (absolute) away (endpoint state 6e-14); the worst-column error of Slipstream is 4.7e-5 against 2026.3.0 and 2.1e-5 against "
+                  "the image's, the difference of two numbers that small; native 2026.3.0 with this worker reproduces the archived row exactly")
 # Metrics that differ between hosts by more than the floor of their case: (case, metric) -> floor.  Ratchets from a measured spread.
 FLOORS = {
     # 28 November 2026, a GitHub runner against the workstation, both in the image: the finite-difference Jacobians of Slipstream differ by up to

@@ -41,7 +41,7 @@ probe = "py:slipstream"
 
 [codes.elegant]
 probe = "exe:elegant"
-# the paper cites elegant 2026.3.0; the image builds 2026.1.0.  Results record the version they came from.
+# the paper cites elegant 2026.3.0; the image builds 2026.4.0 (2026.1.0 up to November 2026).  Results record the version they came from.
 
 [codes.astra]
 probe = "exe:Astra"

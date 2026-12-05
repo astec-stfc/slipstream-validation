@@ -25,7 +25,17 @@
 # Rebuild only when a code or a dependency changes; the extra environments are the last layers, so a change to one yml
 # rebuilds them and not the base.
 ARG SIMCODES_IMAGE=ghcr.io/astec-stfc/simcodes-docker@sha256:ff1ceaffeb805d274a753f029c43a97d90e212916f7010aea22f5df79122421e
+# The base has elegant but not the two SDDS tools its worker calls: build them from the toolkit's release.  (The conda libraries
+# on the base's LD_LIBRARY_PATH break dnf, hence the empty value.)
+FROM ${SIMCODES_IMAGE} AS sdds
+ENV LD_LIBRARY_PATH= PATH=/usr/sbin:/usr/bin:/sbin:/bin
+RUN dnf install -y -q epel-release && dnf config-manager --set-enabled crb && \
+    dnf install -y -q gcc-c++ gcc-gfortran make git which diffutils gsl-devel zlib-devel xz-devel lapack-devel blas-devel \
+        hdf5-devel libtiff-devel gd-devel fftw-devel
+RUN git clone -q --depth 1 --branch SDDS-5.12 https://github.com/rtsoliday/SDDS.git /sdds && make -C /sdds -j4
+
 FROM ${SIMCODES_IMAGE} AS core
+COPY --from=sdds /sdds/bin/Linux-x86_64/plaindata2sdds /sdds/bin/Linux-x86_64/sdds2stream /simcodes/SDDS/bin/Linux-x86_64/
 
 # soliday.sdds is Slipstream's [sdds] extra, installed by its CI too
 RUN pip install --no-cache-dir pytest==9.2.0 soliday.sdds==5.7.6
