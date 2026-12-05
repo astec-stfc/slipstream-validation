@@ -105,6 +105,13 @@ def test_the_gate_can_fail():
     assert check.judge("ring_grad", "xsuite", "cpu-f64-yosk8b16", moved, big, {})[0] == "MOVED"
 
 
+@pytest.mark.tier0
+def test_a_failed_reference_job_is_not_a_silent_skip(tmp_path):
+    assert check.compare("t", "ring_tunes", tmp_path) == 0      # the reference code was not run: skipped
+    (tmp_path / "t" / "ring_tunes" / "elegant" / "cpu-f64-o6s16b32").mkdir(parents=True)
+    assert check.compare("t", "ring_tunes", tmp_path) == 1      # it was run and has no ok result
+
+
 def _bench(**codes):
     return dict(docker=dict(image="img:1", wsl_distro="", gpus=False), wsl=dict(distro="Ubuntu"), conda=dict(base="~/mf"), codes=codes)
 

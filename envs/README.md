@@ -14,8 +14,9 @@ described in one place.
 | `julia.yml` | the Python side of JuTrack; `setup/julia.sh` installs the official Julia, `setup/jutrack.sh` the package | `conda_env = "ssv-julia"` | no: Enzyme does not precompile on Linux (Julia 1.10.4 and 1.10.10, WSL and Docker); JuTrack runs on Windows with Julia 1.10.4 and is archived on Linux |
 | `helix.yml` | HELIX (`linac_gen`) | `conda_env = "ssv-helix"` | `/opt/envs/helix` (checked: reproduces the archived FODO error) |
 
-Not conda: **ASTRA** and **elegant** (compiled binaries; the simcodes image carries them, or install simcodes natively and point
-`BENCH_ASTRA_EXE` and `BENCH_ELEGANT_EXE` at them) and **GPT** (licensed; install it yourself, see `bench.toml`).
+Not conda: **ASTRA** and **elegant** (compiled binaries; the simcodes image carries elegant, not ASTRA (see the root
+[README.md](../README.md)), or install simcodes natively and point `BENCH_ASTRA_EXE` and `BENCH_ELEGANT_EXE` at them) and
+**GPT** (licensed; install it yourself, see `bench.toml`).
 
 ```bash
 bash setup/install_envs.sh                 # all of them into $CONDA_BASE/envs (default ~/miniforge3)
