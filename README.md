@@ -62,7 +62,15 @@ campaign runs on other platforms by changing a code's `platform` there:
 | `archived` | a code the host cannot run: GPT (licence) unless you install it | nothing |
 
 GPT is the one code that needs a manual install (licence): set its `platform` and `BENCH_GPT_BIN` in `bench.local.toml` and export
-`GPTLICENSE`. ASTRA and elegant come with the simcodes image (or a native simcodes install, `BENCH_ASTRA_EXE` and `BENCH_ELEGANT_EXE`).
+`GPTLICENSE`. elegant comes with the simcodes image (or a native simcodes install, `BENCH_ELEGANT_EXE`).
+
+ASTRA is not in the simcodes image, and is off while DESY's download is down (December 2026). To use it again:
+
+1. Try it once in CI: `gh workflow run Nightly -f astra=true`.
+2. If that passes, turn it on for every run: `gh variable set ASTRA --body true`.
+3. For a local image, add `--build-arg ASTRA=true` to `docker build` (or point `BENCH_ASTRA_EXE` at your own install).
+
+While it is off, a campaign needs `[codes.astra] platform = "skip"` and `check compare` does not compare `sc_drift`.
 To refresh the report folder after a campaign: `python -m slipstream_validation.export <report folder>`.
 
 ## Reviews

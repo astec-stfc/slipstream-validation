@@ -87,7 +87,8 @@ archive deposit of them, not to this repository.
 `nightly.yml` builds the `core` target of the Dockerfile (`bench.ci.toml`). Monday to Saturday it runs Slipstream with the two reference
 codes (elegant for the rings, ASTRA for `sc_drift`), which is what a Slipstream change can move; on Sunday it runs every code of that
 image, which checks that the references still reproduce. It tests `develop` unless a manual run names another ref, and a failed scheduled
-run opens an issue with the label `nightly`. Tier 2 has no scheduled run: it needs a self-hosted GPU runner, and on a public repository such a
+run opens an issue with the label `nightly`. Since 5 December 2026 ASTRA is off in that workflow, so `sc_drift` is not compared there
+(the simcodes image no longer carries ASTRA and DESY's download is down; [README.md](README.md) says how to turn it on). Tier 2 has no scheduled run: it needs a self-hosted GPU runner, and on a public repository such a
 runner must never run pull-request code.
 
 ## 6. Reviews and gates

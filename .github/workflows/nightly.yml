@@ -15,6 +15,10 @@ on:
         description: Run every code of the image, not only Slipstream and the references
         type: boolean
         default: false
+      astra:
+        description: Fetch ASTRA from DESY for this run (the repository variable ASTRA=true does it for every run)
+        type: boolean
+        default: false
   pull_request:
     paths: [".github/workflows/nightly.yml", "docker/**", "bench.ci.toml"]
 
@@ -61,6 +65,7 @@ jobs:
     env:
       SSV_BENCH: bench.ci.run.toml
       PYTHONPATH: src
+      ASTRA: ${{ inputs.astra || vars.ASTRA == 'true' }}   # off while DESY's download is down; see docker/Dockerfile
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -78,7 +83,7 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
           df -h /
       - name: Build the core image
-        run: docker build --target core -t slipstream-validation:core -f docker/Dockerfile .
+        run: docker build --target core --build-arg ASTRA="$ASTRA" -t slipstream-validation:core -f docker/Dockerfile .
       - name: Choose the codes
         env:
           ALL: ${{ inputs.all_codes || github.event.schedule == '23 2 * * 0' }}
@@ -86,6 +91,13 @@ jobs:
           cp bench.ci.toml "$SSV_BENCH"
           if [ "$ALL" != "true" ]; then
             for code in xsuite cheetah ocelot; do printf '\n[codes.%s]\nplatform = "skip"\n' "$code" >> "$SSV_BENCH"; done
+          fi
+          if [ "$ASTRA" != "true" ]; then
+            printf '\n[codes.astra]\nplatform = "skip"\n' >> "$SSV_BENCH"
+            echo "::warning::ASTRA is off, so sc_drift is not compared. The repository variable ASTRA=true turns it on."
+            if curl -sfI --max-time 30 https://www.desy.de/~mpyflo/Astra_for_64_Bit_Linux/Astra > /dev/null; then
+              echo "::warning::DESY's ASTRA download answers again: set the repository variable ASTRA=true."
+            fi
           fi
       - name: Run
         run: |
