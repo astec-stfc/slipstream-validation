@@ -7,7 +7,7 @@ error of Slipstream issue 84.
 
 ```bash
 SSV_SLIPSTREAM=../slipstream pytest reviews/alignment          # about 20 s on a CPU; needs no elegant
-python reviews/alignment/generate.py TAG                       # needs elegant: writes evidence/TAG/elegant.json
+python reviews/alignment/alignment_generate.py TAG            # needs elegant: writes evidence/TAG/elegant.json
 ```
 
 The gate compares Slipstream with a frozen table, `evidence/2026-12-06_A1/elegant.json` (elegant 2026.3.0), so it runs in CI

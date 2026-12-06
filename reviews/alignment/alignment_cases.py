@@ -1,4 +1,5 @@
-"""The cases of the alignment review: element lines, error sets and the beam, shared by the gate and by ``generate.py``.
+"""The cases of the alignment review: element lines, error sets and the beam, shared by the gate and by
+``alignment_generate.py``.
 
 Each case is a drift, one element and a drift. elegant gets the alignment errors as element attributes. Slipstream's lattice
 importer does not read ``DX``, ``DY`` or ``TILT`` of a quadrupole, sextupole or bend (it warns), and reads those of an octupole,

@@ -1,9 +1,9 @@
 """Alignment errors of quadrupoles, sextupoles, octupoles and bends: Slipstream against a frozen elegant table.
 
 A drift, an element with ``DX``, ``DY`` and ``TILT`` errors, and a drift: five particles through ``LinacTracker``, compared with
-elegant's WATCH output after the element and after the last drift (``evidence/TAG/elegant.json``, made by ``generate.py``). The
-table is frozen so that the gate needs no elegant; the second test runs elegant when it is installed and checks that the table is
-what it gives.
+elegant's WATCH output after the element and after the last drift (``evidence/TAG/elegant.json``, made by
+``alignment_generate.py``). The table is frozen so that the gate needs no elegant; the second test runs elegant when it is
+installed and checks that the table is what it gives.
 """
 import json
 import math
@@ -122,7 +122,7 @@ def test_slipstream_agrees_with_elegant(element, alignment, stage, record_proper
 
 def test_the_frozen_table_is_what_this_elegant_gives():
     """Needs elegant: runs two cases again. A different elegant that gives different numbers fails here, and gets a new tag."""
-    import generate
+    import alignment_generate as generate
     exe = generate.executable()
     if exe is None:
         pytest.skip("elegant is not installed (set BENCH_ELEGANT_EXE or put it on the PATH): the frozen table is not rechecked")
