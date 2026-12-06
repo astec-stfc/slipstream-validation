@@ -56,10 +56,10 @@ not a fault.
 
 ## Known failures
 
-For a Slipstream without the fix of [slipstream#86](https://github.com/astec-stfc/slipstream/issues/86) the nine lumped rows are
-strict `xfail`: the lumped kick subtracts a radiation-loss baseline that follows the fiducial and the RF errors, so a fiducial has
-almost no effect and a phase error is cancelled (delta off by 2e-4 to 3e-4 after 60 turns). The mark follows the code under test
-(a probe of the kick of a phase error), because the nightly runs `develop` and `main`. Remove it once `main` has the fix.
+None. A Slipstream older than 1.2.2 fails the nine lumped rows, because it has the bug of
+[slipstream#86](https://github.com/astec-stfc/slipstream/issues/86): the lumped kick subtracts a radiation-loss baseline that
+follows the fiducial and the RF errors, so a fiducial has almost no effect and a phase error is cancelled (delta off by 2e-4 to
+3e-4 after 60 turns). The expected-failure mark that covered this was removed when 1.2.2 was released.
 
 ## Not compared
 

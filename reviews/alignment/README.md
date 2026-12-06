@@ -54,6 +54,6 @@ rigid-body-moved wedge, `tests/test_bend_alignment.py` in Slipstream) agrees wit
 
 ## Known failures
 
-For a Slipstream without the fix of [slipstream#84](https://github.com/astec-stfc/slipstream/issues/84) the bend rows with `DX`
-are strict `xfail`: x is off by `DX * angle**2 / 2` and the time of flight by `DX * sin(angle)`. The mark follows the code under
-test (it looks for `elements._bend_exit_drift`), because the nightly runs `develop` and `main`. Remove it once `main` has the fix.
+None. A Slipstream older than 1.2.2 fails the bend rows with `DX`, because it has the bug of
+[slipstream#84](https://github.com/astec-stfc/slipstream/issues/84): x is off by `DX * angle**2 / 2` and the time of flight by
+`DX * sin(angle)`. The expected-failure mark that covered this was removed when 1.2.2 was released.
