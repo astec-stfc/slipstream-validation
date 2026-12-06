@@ -79,6 +79,7 @@ To refresh the report folder after a campaign: `python -m slipstream_validation.
 | --- | --- | --- | --- |
 | [claims](reviews/claims/) | every number quoted in the paper follows from the archived evidence (453 checks) | numpy | runs (tier 0) |
 | [benchmark](reviews/benchmark/) | the four frozen cases (ring tunes, five-knob Jacobian, space-charge drift, linear FODO) across eleven codes, and the numerical controls around them | the image, or the platforms above | runs; `check compare` against the archived campaign. Workstation smoke campaigns reproduce the archive (elegant, SciBmad, Xsuite, HELIX, Slipstream FODO); see its README for the state per code |
+| [alignment](reviews/alignment/) | `DX`, `DY` and `TILT` errors of quadrupoles, sextupoles, octupoles and bends against a frozen elegant table (56 gates) | Slipstream and torch; elegant only to remake the table | runs (CI) |
 | injector | CLARA 20, 100 and 250 pC against refined ASTRA and GPT | the image, GPT archived | planned |
 
 ## Licence
