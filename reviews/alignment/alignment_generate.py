@@ -1,6 +1,6 @@
 """Run elegant on the cases of ``cases.py`` and write the frozen table that the gate compares Slipstream with.
 
-    python reviews/alignment/generate.py TAG        # writes reviews/alignment/evidence/TAG/elegant.json
+    python reviews/alignment/alignment_generate.py TAG   # writes reviews/alignment/evidence/TAG/elegant.json
 
 elegant comes from ``BENCH_ELEGANT_EXE`` or the PATH; ``RPN_DEFNS`` from the environment or the folder of the executable. The
 ``sdds2stream`` of the same SDDS toolkit has to be on the PATH. A new number needs a new TAG: the files of a tag are never edited.
