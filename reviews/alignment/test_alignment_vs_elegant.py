@@ -21,7 +21,6 @@ pytest.importorskip("slipstream")
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import alignment_cases as cases  # noqa: E402
 from slipstream.constants import C_LIGHT, ELECTRON_MASS_EV  # noqa: E402
-from slipstream.tracking.native import elements  # noqa: E402
 from slipstream.tracking.native.errors import SampledError  # noqa: E402
 from slipstream.tracking.native.lattice_import import parse_elegant_lattice  # noqa: E402
 from slipstream.tracking.native.linac import LinacTracker  # noqa: E402
@@ -42,13 +41,6 @@ LIMITS = {
     "straight": dict(position=1e-9, slope=1e-9, delta=1e-12, spread=1e-18, shift=1e-15),
     "bend": dict(position=2.5e-7, slope=2.5e-7, delta=1e-12, spread=1e-18, shift=1e-15),
 }
-
-# A bend that is displaced in x has the wrong exit position and time of flight in a Slipstream without the fix of #84.
-BEND_DX_BEFORE_84 = pytest.mark.xfail(
-    not hasattr(elements, "_bend_exit_drift"), strict=True, raises=AssertionError,
-    reason="astec-stfc/slipstream#84: this Slipstream adds the whole offset of a displaced bend on leaving, not cos(angle) of it, "
-           "and misses the drift to the exit plane: x is off by DX * angle**2 / 2 and the time of flight by DX * sin(angle)")
-
 
 def family(element):
     return "bend" if element in cases.BENDS else "straight"
@@ -100,14 +92,7 @@ def differences(element, alignment, stage, elegant):
         delta=np.abs(ours[:, 5] - delta).max(), spread=np.abs(spread(ours) - spread(theirs)).max(), shift=abs(shift))
 
 
-def marks(element, alignment):
-    """The expected failure of a displaced bend, for a Slipstream without the fix of #84."""
-    if element in cases.BENDS and alignment in ("DX", "DX and DY"):
-        return [BEND_DX_BEFORE_84]
-    return []
-
-
-PARAMETERS = [pytest.param(e, a, marks=marks(e, a), id=f"{e}-{a.replace(' ', '_')}") for e in cases.ELEMENTS for a in cases.ALIGNED]
+PARAMETERS = [pytest.param(e, a, id=f"{e}-{a.replace(' ', '_')}") for e in cases.ELEMENTS for a in cases.ALIGNED]
 
 
 @pytest.mark.parametrize("element,alignment", PARAMETERS)

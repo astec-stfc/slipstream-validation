@@ -24,7 +24,7 @@ import ring_cases as cases  # noqa: E402
 from slipstream.constants import C_LIGHT, ELECTRON_MASS_EV  # noqa: E402
 from slipstream.lattice.lattice import Lattice  # noqa: E402
 from slipstream.tracking.native.errors import SampledError  # noqa: E402
-from slipstream.tracking.native.lattice_import import ElementSpec, parse_elegant_lattice  # noqa: E402
+from slipstream.tracking.native.lattice_import import parse_elegant_lattice  # noqa: E402
 from slipstream.tracking.native.tracker import NativeTracker  # noqa: E402
 
 pytestmark = pytest.mark.slipstream
@@ -38,20 +38,6 @@ ENERGY_EV = math.hypot(1.0, cases.BG0) * ELECTRON_MASS_EV
 # alone: with a negligible voltage the mean arrival time differs by 8e-13 s after 60 turns, and the cavity turns that into energy.
 # Without the fiducial, or with the lumped kick of #86, mean_delta is off by 1e-4 and mean_tau by 1e-10 s: 25 to 70 times these.
 LIMITS = dict(mean_tau=1.6e-12, mean_delta=4e-6, std_tau=4e-13, std_delta=1e-6)
-
-
-def lumped_rf_keeps_the_design_loss():
-    """False for a Slipstream that moves the radiation-loss baseline with a phase error (astec-stfc/slipstream#86)."""
-    ring = Lattice(10.0, 1.0e8, 1.0e-4, 1.0e5, 5.0e8, 1.0e4, math.inf, 0.0)
-    tracker = NativeTracker([ElementSpec("D", "drift", length=0.0)], ring, dtype=torch.float64, device="cpu",
-                            errors=[SampledError("D", 0, "PHASE", 0.05)])
-    return abs(float(tracker.track(torch.zeros(1, 6, dtype=torch.float64), 1)[0][0, 5])) > 1e-9
-
-
-LUMPED_BEFORE_86 = pytest.mark.xfail(
-    not lumped_rf_keeps_the_design_loss(), strict=True, raises=AssertionError,
-    reason="astec-stfc/slipstream#86: the lumped ring RF kick subtracts a loss that follows the fiducial and the RF errors, so "
-           "a fiducial has almost no effect and a phase error is cancelled: delta is off by 2e-4 after 60 turns")
 
 
 def run_slipstream(bunch, error, mode):
@@ -79,11 +65,7 @@ def run_slipstream(bunch, error, mode):
     return dict(mean_tau=turns[:, 0].mean(1), mean_delta=turns[:, 1].mean(1), std_tau=turns[:, 0].std(1), std_delta=turns[:, 1].std(1))
 
 
-def marks(mode):
-    return [LUMPED_BEFORE_86] if mode == "lumped" else []
-
-
-PARAMETERS = [pytest.param(m, b, e, marks=marks(m), id=f"{m}-{b.replace(' ', '_')}-{e.replace(' ', '_')}")
+PARAMETERS = [pytest.param(m, b, e, id=f"{m}-{b.replace(' ', '_')}-{e.replace(' ', '_')}")
               for m in cases.MODES for b in cases.BUNCHES for e in cases.ERRORS]
 
 
