@@ -83,8 +83,8 @@ an unresolved increment do not pass that assessment. Both compared increments mu
 magnitude greater than three collision-seed standard errors to count as resolved. These are
 screening rules and do not assign a formal confidence level with three seeds.
 These are numerical study targets, not
-external-reference tolerances or a claim that the whole machine is converged. A joint finer
-setting, independent source realizations and the image-region resolution still need checking.
+external-reference tolerances or a claim that the whole machine is converged. Further joint
+refinement, independent source realizations and the image-region resolution still need checking.
 
 The portable assessor reads the named `line-base`, `line-particles`, `line-cells`, `line-time`,
 `line-mesh`, `line-model`, `line-backend`, `line-cutoff` and `line-joint` directories:
@@ -124,3 +124,45 @@ The model remains limited to equal-weight, weakly coupled classical particles wi
 nonrelativistic thermal pair motion. Maximum angular variance, pair thermal speed and the
 unpaired-particle fraction must accompany results. Strong coupling, cathode disorder-induced
 heating, quantum corrections and relativistic thermal collision rates remain outside its scope.
+
+## Screening campaign: 2026-12-07_R1
+
+The [archived assessment](evidence/2026-12-07_R1/assessment.json) records all nine settings and 36 full-line runs.
+All requested charged particles crossed the 3.37147 m observation plane. The source is the 20 pC CLARA
+generator, Sobol sequence with source seed 0, and collision seeds 17, 18, 19. Tracking uses CUDA float64
+with Warp fields; the `backend` row changes only the pair kernel to Torch. The tested Slipstream commit
+is `85cb634`; the frozen worker is validation commit `af332c8` (hash recorded in every case).
+
+Central slice: fixed relative arrival coordinate within approximately +/-71.4 micrometres.
+All spreads below are population residual RMS after a within-slice linear energy/time fit, in eV.
+Errors are sample standard errors over collision seeds, conditional on one source realization.
+The unpaired fraction is the maximum across seeds of accumulated unpaired/eligible particle calls.
+
+| Setting | Particles | Off | Mean on | On-minus-off | Maximum unpaired fraction |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Base | 2048 | 209.79 | 370.72 | 160.93 +/- 9.27 | 32.7% |
+| Double particles | 4096 | 204.96 | 347.20 | 142.24 +/- 1.84 | 19.0% |
+| Half collision-cell lengths | 2048 | 209.79 | 467.93 | 258.14 +/- 17.96 | 75.2% |
+| Half time steps | 2048 | 206.81 | 362.29 | 155.47 +/- 9.65 | 32.7% |
+| Field mesh 64 by 128 | 2048 | 240.93 | 375.54 | 134.61 +/- 4.33 | 34.4% |
+| Takizuka-Abe | 2048 | 209.79 | 371.90 | 162.11 +/- 2.60 | 32.7% |
+| Torch pairs | 2048 | 209.79 | 370.72 | 160.93 +/- 9.27 | 32.7% |
+| Half physical cutoff | 2048 | 209.79 | 369.29 | 159.49 +/- 2.74 | 32.7% |
+| Joint finer setting | 4096 | 216.32 | 415.18 | 198.8596 +/- 0.0046 | 66.5% |
+
+None of the numerical refinement comparisons meets both declared screening targets.
+The cell and field-mesh sensitivities remain substantial; a completed run is not a converged prediction.
+The cutoff row changes the physical model and is not judged as numerical refinement.
+Takizuka-Abe and Nanbu agree at the base setting within the collision-seed spread.
+Torch and Warp pair kernels give the same mean increment to 2e-9 eV at the base setting;
+the [particle comparison](evidence/2026-12-07_R1/backend-parity.json) records absolute differences
+and raw snapshot hashes. Maximum transverse position differences are 2.1e-15 m.
+
+The [zero-collision control](evidence/2026-12-07_R1/null-control/study.json) uses the joint settings
+with `--coulomb-log 0` and collision seed 17. Its central spread differs from IBS off by
+4.78e-09 eV, with zero selected collision pairs.
+This control uses the CLI at the validation commit recorded in its provenance.
+
+The next numerical study needs more particles together with smaller collision cells and finer fields,
+an image-region longitudinal refinement and independent source draws. Matched external inputs and
+observable definitions are still required for the external comparison. Slipstream issue #24 remains open.

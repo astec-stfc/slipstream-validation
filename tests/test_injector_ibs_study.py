@@ -1,22 +1,22 @@
 """Fixed-plane IBS study: independent moment oracles and actual small-machine runs."""
+import importlib
 import json
 import math
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
 
 torch = pytest.importorskip("torch")
-pytest.importorskip("slipstream")
-
-from slipstream import Injector, InjectorIBSSettings  # noqa: E402
-from slipstream.constants import C_LIGHT  # noqa: E402
-from slipstream.tracking.native.astra_io import write_astra_distribution  # noqa: E402
-from slipstream.tracking.native.injector import SpaceChargeSettings  # noqa: E402
+slipstream = pytest.importorskip("slipstream")
+Injector, InjectorIBSSettings = slipstream.Injector, slipstream.InjectorIBSSettings
+C_LIGHT = importlib.import_module("slipstream.constants").C_LIGHT
+write_astra_distribution = importlib.import_module("slipstream.tracking.native.astra_io").write_astra_distribution
+SpaceChargeSettings = importlib.import_module("slipstream.tracking.native.injector").SpaceChargeSettings
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "reviews" / "injector_ibs"))
-import ibs_study as study  # noqa: E402
+study = importlib.import_module("ibs_study")
 
 pytestmark = pytest.mark.slipstream
 
@@ -30,8 +30,8 @@ def exact_sample():
     noise = np.tile([-1., -1., 1., 1.], 4) * 2.
     energy = 2e6 + 2e12 * t + noise
     uz = C_LIGHT * np.sqrt((energy / 510998.95)**2 - 1 - px*px - py*py)
-    return dict(x=x, y=y, z=np.ones(16), ux=C_LIGHT*px, uy=C_LIGHT*py, uz=uz,
-                t_s=t, q=np.full(16, -1e-15))
+    return {"x": x, "y": y, "z": np.ones(16), "ux": C_LIGHT*px, "uy": C_LIGHT*py, "uz": uz,
+            "t_s": t, "q": np.full(16, -1e-15)}
 
 
 def test_population_energy_dechirping_and_kinetic_emittance_against_exact_moments():
@@ -73,7 +73,7 @@ def test_difference_uncertainty_uses_sample_standard_error_and_requires_two_seed
     off = dict.fromkeys(keys, 1.)
     on = [dict.fromkeys(keys, v) for v in (2., 4.)]
     result = study.difference_statistics(off, on)["sigma_E_eV"]
-    assert result == dict(n_seeds=2, mean=2., standard_error=1.)
+    assert result == {"n_seeds": 2, "mean": 2., "standard_error": 1.}
     assert study.difference_statistics(off, on[:1])["sigma_E_eV"]["standard_error"] is None
 
 
@@ -110,7 +110,7 @@ def test_actual_machine_has_identical_sources_and_saves_reproducible_outputs(mac
     study.main(args)
     result = json.loads((output / "study.json").read_text())
     assert result["validation_state"] == "not_assessed"
-    assert len(set(r["source_sha256"] for r in result["runs"])) == 1
+    assert len({r["source_sha256"] for r in result["runs"]}) == 1
     assert [r["projected"]["n_particles"] for r in result["runs"]] == [64, 64, 64]
     assert result["runs"][1]["ibs"]["pairs"] > 0
     for label in ("off", "on_9", "on_10"):

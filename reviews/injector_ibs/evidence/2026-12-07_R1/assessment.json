@@ -1,0 +1,218 @@
+{
+  "state": "screening_complete",
+  "missing_cases": [],
+  "unusable_cases": [],
+  "convergence_state": "not_established",
+  "cases": {
+    "backend": {
+      "particles": 2048,
+      "off_eV": 209.79266126328608,
+      "on_eV": {
+        "mean": 370.71904050551694,
+        "standard_error": 9.270543455232348
+      },
+      "increment_eV": {
+        "mean": 160.92637924223087,
+        "standard_error": 9.270543455232348
+      }
+    },
+    "base": {
+      "particles": 2048,
+      "off_eV": 209.7926612631488,
+      "on_eV": {
+        "mean": 370.71904050698896,
+        "standard_error": 9.270543456169253
+      },
+      "increment_eV": {
+        "mean": 160.92637924384016,
+        "standard_error": 9.270543456169253
+      }
+    },
+    "cells": {
+      "particles": 2048,
+      "off_eV": 209.7926612648142,
+      "on_eV": {
+        "mean": 467.9307595667139,
+        "standard_error": 17.95526986964106
+      },
+      "increment_eV": {
+        "mean": 258.1380983018997,
+        "standard_error": 17.95526986964105
+      }
+    },
+    "cutoff": {
+      "particles": 2048,
+      "off_eV": 209.7926612566703,
+      "on_eV": {
+        "mean": 369.2853291694551,
+        "standard_error": 2.7415721153507446
+      },
+      "increment_eV": {
+        "mean": 159.49266791278487,
+        "standard_error": 2.7415721153507446
+      }
+    },
+    "joint": {
+      "particles": 4096,
+      "off_eV": 216.31808823198963,
+      "on_eV": {
+        "mean": 415.1776916210377,
+        "standard_error": 0.004617726910614697
+      },
+      "increment_eV": {
+        "mean": 198.85960338904815,
+        "standard_error": 0.004617726910614697
+      }
+    },
+    "mesh": {
+      "particles": 2048,
+      "off_eV": 240.93013269652474,
+      "on_eV": {
+        "mean": 375.5366855069869,
+        "standard_error": 4.331942868560113
+      },
+      "increment_eV": {
+        "mean": 134.6065528104621,
+        "standard_error": 4.331942868560113
+      }
+    },
+    "model": {
+      "particles": 2048,
+      "off_eV": 209.79266125908242,
+      "on_eV": {
+        "mean": 371.90276705167616,
+        "standard_error": 2.6036900660620854
+      },
+      "increment_eV": {
+        "mean": 162.11010579259374,
+        "standard_error": 2.6036900660620854
+      }
+    },
+    "particles": {
+      "particles": 4096,
+      "off_eV": 204.96042954565888,
+      "on_eV": {
+        "mean": 347.196076940738,
+        "standard_error": 1.8441325317723476
+      },
+      "increment_eV": {
+        "mean": 142.2356473950791,
+        "standard_error": 1.8441325317723476
+      }
+    },
+    "time": {
+      "particles": 2048,
+      "off_eV": 206.81337424098038,
+      "on_eV": {
+        "mean": 362.28546432008073,
+        "standard_error": 9.65400506013045
+      },
+      "increment_eV": {
+        "mean": 155.47209007910033,
+        "standard_error": 9.654005060130451
+      }
+    }
+  },
+  "comparisons": {
+    "particles": {
+      "increment_change_eV": {
+        "mean": -18.69073184876105,
+        "standard_error": 10.491434166758088
+      },
+      "increment_change_bound_eV": 50.16503434903531,
+      "reference_increment_eV": {
+        "mean": 142.2356473950791,
+        "standard_error": 1.8441325317723476
+      },
+      "increment_resolved": true,
+      "increment_target_eV": 14.22356473950791,
+      "total_off_change_eV": -4.832231717489918,
+      "total_on_change_bound_eV": 54.99726606652523,
+      "total_on_target_eV": 3.47196076940738,
+      "total_off_target_eV": 2.049604295456589,
+      "within_screening_targets": false
+    },
+    "cells": {
+      "increment_change_eV": {
+        "mean": 97.2117190580595,
+        "standard_error": 9.387925112376845
+      },
+      "increment_change_bound_eV": 125.37549439519003,
+      "reference_increment_eV": {
+        "mean": 258.1380983018997,
+        "standard_error": 17.95526986964105
+      },
+      "increment_resolved": true,
+      "increment_target_eV": 25.813809830189967,
+      "total_off_change_eV": 1.6653984857839532e-09,
+      "total_on_change_bound_eV": 125.37549439685546,
+      "total_on_target_eV": 4.679307595667139,
+      "total_off_target_eV": 2.097926612648142,
+      "within_screening_targets": false
+    },
+    "time": {
+      "increment_change_eV": {
+        "mean": -5.454289164739824,
+        "standard_error": 8.781281322602538
+      },
+      "increment_change_bound_eV": 31.798133132547438,
+      "reference_increment_eV": {
+        "mean": 155.47209007910033,
+        "standard_error": 9.654005060130451
+      },
+      "increment_resolved": true,
+      "increment_target_eV": 15.547209007910034,
+      "total_off_change_eV": -2.979287022168421,
+      "total_on_change_bound_eV": 34.77742015471586,
+      "total_on_target_eV": 3.6228546432008075,
+      "total_off_target_eV": 2.068133742409804,
+      "within_screening_targets": false
+    },
+    "mesh": {
+      "increment_change_eV": {
+        "mean": -26.31982643337805,
+        "standard_error": 11.670530159945383
+      },
+      "increment_change_bound_eV": 61.3314169132142,
+      "reference_increment_eV": {
+        "mean": 134.6065528104621,
+        "standard_error": 4.331942868560113
+      },
+      "increment_resolved": true,
+      "increment_target_eV": 13.46065528104621,
+      "total_off_change_eV": 31.137471433375936,
+      "total_on_change_bound_eV": 39.82923547983403,
+      "total_on_target_eV": 3.755366855069869,
+      "total_off_target_eV": 2.4093013269652475,
+      "within_screening_targets": false
+    },
+    "joint": {
+      "increment_change_eV": {
+        "mean": 37.93322414520796,
+        "standard_error": 9.266272579028158
+      },
+      "increment_change_bound_eV": 65.73204188229244,
+      "reference_increment_eV": {
+        "mean": 198.85960338904815,
+        "standard_error": 0.004617726910614697
+      },
+      "increment_resolved": true,
+      "increment_target_eV": 19.885960338904816,
+      "total_off_change_eV": 6.525426968840833,
+      "total_on_change_bound_eV": 72.25746885113327,
+      "total_on_target_eV": 4.151776916210377,
+      "total_off_target_eV": 2.1631808823198964,
+      "within_screening_targets": false
+    }
+  },
+  "numerical_targets_met": false,
+  "limitations": [
+    "Collision-seed errors condition on one source realization.",
+    "The cathode-image longitudinal mesh was not refined.",
+    "No matched external reference input is available."
+  ],
+  "provenance": {
+    "assessment_sha256": "6bddc7abed32d44bb0aa7b65cfc29a3c932a4ba019a2513ba632703bd26e6beb",
+    "numpy": "2.4.6"
+  }
+}

@@ -1,12 +1,13 @@
 """Tier 0: uncertainty cannot hide an unconverged or mismatched IBS screening point."""
 import copy
-from pathlib import Path
+import importlib
 import sys
+from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "reviews" / "injector_ibs"))
-import ibs_screening as screening  # noqa: E402
+screening = importlib.import_module("ibs_screening")
 
 pytestmark = pytest.mark.tier0
 
