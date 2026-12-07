@@ -170,3 +170,16 @@ def test_source_guard_detects_changed_actual_on_run_input(machine, monkeypatch):
     config = InjectorIBSSettings(enabled=True, cell_size_m=(1e-4,)*3, coulomb_log=7.)
     with pytest.raises(ValueError, match="initial beam differs"):
         study.run_study(machine, config, 64, 3e-5, [-4e-6, 0., 4e-6], [9])
+
+
+def test_zero_coulomb_log_cli_is_a_transport_null_control(machine, tmp_path):
+    machine.save(tmp_path / "machine.yaml")
+    output = tmp_path / "null-control"
+    study.main([str(tmp_path / "machine.yaml"), "--output", str(output), "--particles", "64", "--plane-m", "3e-5",
+                "--cell-size-m", "1e-4", "1e-4", "1e-4", "--max-impact-parameter-m", "5e-5",
+                "--slice-half-width-m", "4e-6", "--seeds", "9", "--coulomb-log", "0"])
+    result = json.loads((output / "study.json").read_text())
+    assert result["runs"][1]["ibs"]["pairs"] == result["runs"][1]["ibs"]["max_variance"] == 0
+    with np.load(output / "off.npz") as off, np.load(output / "on_9.npz") as on:
+        for key in off.files:
+            np.testing.assert_array_equal(off[key], on[key])

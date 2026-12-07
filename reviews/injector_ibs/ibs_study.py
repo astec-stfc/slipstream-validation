@@ -187,6 +187,7 @@ def main(argv=None):
     parser.add_argument("--plane-m", type=float, required=True)
     parser.add_argument("--cell-size-m", type=float, nargs=3, required=True)
     parser.add_argument("--max-impact-parameter-m", type=float, required=True)
+    parser.add_argument("--coulomb-log", type=float, help="fixed log overrides the automatic cutoff; zero is a null control")
     parser.add_argument("--model", choices=("nanbu", "takizuka-abe"), default="nanbu")
     parser.add_argument("--backend", choices=("torch", "warp", "auto"), default="torch")
     parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
@@ -232,7 +233,8 @@ def main(argv=None):
                                    dt_safety=sc.dt_safety*scale,
                                    emission_steps=math.ceil(sc.emission_steps/scale), **overrides)
     config = InjectorIBSSettings(enabled=True, cell_size_m=tuple(args.cell_size_m), model=args.model,
-                                 backend=args.backend, max_impact_parameter_m=args.max_impact_parameter_m)
+                                 backend=args.backend, max_impact_parameter_m=args.max_impact_parameter_m,
+                                 coulomb_log=args.coulomb_log)
     inputs = input_hashes(machine, args.machine)
     if args.device == "cuda":
         if not torch.cuda.is_available():

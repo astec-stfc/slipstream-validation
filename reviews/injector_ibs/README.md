@@ -11,7 +11,7 @@ Set `SSV_SLIPSTREAM` to the checkout under test and put this repository's `src` 
 On Windows set `CXX=clang-cl` before compiled tracking. For example, with paths supplied locally:
 
 ```bash
-python reviews/injector_ibs/ibs_study.py injector.yaml --output results/ibs-study/base \
+python reviews/injector_ibs/ibs_study.py injector.yaml --output results/ibs-study/line-base \
   --particles 2048 --plane-m 3.37147 --generator generator.in --sequence sobol \
   --cell-size-m 1e-4 1e-4 1e-4 --max-impact-parameter-m 2.5e-5 \
   --mesh fixed --nr 32 --nz 64 --slice-half-width-m 1.5e-3 --n-slices 21 \
@@ -22,6 +22,9 @@ CPU tracking uses `--device cpu --backend torch` without `--compile`. `--backend
 collision pair kernel independently of the field pusher. Compiled CUDA tracking uses the optional
 Warp field/space-charge kernels when available, otherwise compiled Torch; CPU tracking is eager.
 The recorded field backend and each on-run's collision backend identify those paths separately.
+`--coulomb-log 0` gives a zero-collision control: enabling IBS should then retain the off-run
+transport within floating-point precision. A supplied fixed log overrides the automatic impact
+cutoff calculation and must be reported as a separate model setting.
 The CUDA CLI caps the Torch allocator at 60% and rejects a run with less than 1 GiB free before
 tracking. This cap excludes Warp/driver allocations: start with the bounded pilot and keep particle
 counts and mesh sizes within the host's memory budget.
@@ -76,9 +79,27 @@ Before these scans, the exploratory targets are 1% changes in each central-slice
 spread and 10% changes in its IBS-induced increment. Compare matched collision-seed differences;
 the absolute mean difference plus three sample standard errors must fit inside the relevant
 target, so high noise cannot count as convergence. Missing slices, fewer than three seeds or
-an unresolved increment do not pass that assessment. These are numerical study targets, not
+an unresolved increment do not pass that assessment. Both compared increments must have mean
+magnitude greater than three collision-seed standard errors to count as resolved. These are
+screening rules and do not assign a formal confidence level with three seeds.
+These are numerical study targets, not
 external-reference tolerances or a claim that the whole machine is converged. A joint finer
 setting, independent source realizations and the image-region resolution still need checking.
+
+The portable assessor reads the named `line-base`, `line-particles`, `line-cells`, `line-time`,
+`line-mesh`, `line-model`, `line-backend`, `line-cutoff` and `line-joint` directories:
+
+```bash
+python reviews/injector_ibs/ibs_screening.py results/ibs-study
+```
+
+It rejects changed physical inputs/cutoffs as numerical refinement and marks the matrix
+incomplete if any required case lacks finite central measurements or three seeds. Its
+`numerical_targets_met` flag concerns the declared screening targets; `convergence_state`
+remains `not_established` because source-realization, image-grid and external-reference
+checks remain open. `--output NEW.json` writes a new assessment file without overwriting
+evidence. The assessment records its own source hash. Its independent uncertainty and
+incomplete-data checks run under the `tier0` marker in `tests/test_injector_ibs_screening.py`.
 
 ## External reference status
 
@@ -92,6 +113,12 @@ A further independent comparison is described by Lucas et al.,
 [Scientific Reports 16, 2629 (2026)](https://doi.org/10.1038/s41598-026-36558-3).
 Its supporting data are available from the authors on request; no matched input dataset
 from that study is included here either.
+
+[Desire et al., IPAC2025 WEPS042](https://proceedings.jacow.org/ipac2025/pdf/WEPS042.pdf)
+also compare RF-Track with the WEP14 drift using the same supplied particle distribution.
+They identify differences in slice-spread definitions and use spline dechirping plus the
+central 10% of particles for their own observable. The fixed-bin linear residual RMS here
+is a different definition and cannot be substituted in that numerical comparison.
 
 The model remains limited to equal-weight, weakly coupled classical particles with
 nonrelativistic thermal pair motion. Maximum angular variance, pair thermal speed and the
