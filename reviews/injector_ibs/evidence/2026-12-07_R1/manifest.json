@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "full_line_runs": 36,
+  "cases": {
+    "base": {
+      "file": "line-base/study.json",
+      "sha256": "b6c777fb51e5965451df56c920b2874fe4237bb67b95f607956084bfc864737a"
+    },
+    "particles": {
+      "file": "line-particles/study.json",
+      "sha256": "7ff59dd543196d97091d63e28578a2dfd4a731d63230fc7b2ed4c196fd1b94aa"
+    },
+    "cells": {
+      "file": "line-cells/study.json",
+      "sha256": "07b7da2ad4f765dc29a5638652b64c66cccd95ee42f1d8aa606c2c89bb3c2659"
+    },
+    "time": {
+      "file": "line-time/study.json",
+      "sha256": "020c0ea01ced8f45b6eec4c8e8c6533f683924598532655ba0d3b47d44266259"
+    },
+    "mesh": {
+      "file": "line-mesh/study.json",
+      "sha256": "371b3b3d00b8eff1c66bece9f3c7fae105876d387ae86f88eae5179dc99083ba"
+    },
+    "model": {
+      "file": "line-model/study.json",
+      "sha256": "3540750ac783c0f6e9ed2ec5be56bf83b8bb8c3bf1e8566220409e633c90d410"
+    },
+    "backend": {
+      "file": "line-backend/study.json",
+      "sha256": "3d0b675303cbf21ef34d24cd1db6551f24ee948d0e43a0558844b3af983e280e"
+    },
+    "cutoff": {
+      "file": "line-cutoff/study.json",
+      "sha256": "0578daf60a1783404a7cd80bb1c02a0cb11460dffda479994e5512e091efcb59"
+    },
+    "joint": {
+      "file": "line-joint/study.json",
+      "sha256": "0ba8db6c68fe049182aa56fd9e9ae382d55ba88e9929468948089d77a6ac5b3d"
+    }
+  },
+  "raw_arrays": "retained locally under results/ibs-2026-12-07",
+  "null_control": {
+    "file": "null-control/study.json",
+    "sha256": "dd2a7a84d9402ebb6df1689073979e686811e4299a797322a8a6c81580859c1f",
+    "runs": 2
+  },
+  "assessment_sha256": "2a6c097d3231a50000bfaad3725edc655a90c20fe9736dc8df05b24eeb8ede16",
+  "backend_parity_sha256": "2ce7dc48251e3a9fb187e2b653a1fc6b6b20a911245ba0f32179a8f53c798524"
+}
