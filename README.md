@@ -81,6 +81,7 @@ To refresh the report folder after a campaign: `python -m slipstream_validation.
 | [benchmark](reviews/benchmark/) | the four frozen cases (ring tunes, five-knob Jacobian, space-charge drift, linear FODO) across eleven codes, and the numerical controls around them | the image, or the platforms above | runs; `check compare` against the archived campaign. Workstation smoke campaigns reproduce the archive (elegant, SciBmad, Xsuite, HELIX, Slipstream FODO); see its README for the state per code |
 | [alignment](reviews/alignment/) | `DX`, `DY` and `TILT` errors of quadrupoles, sextupoles, octupoles and bends against a frozen elegant table (56 gates) | Slipstream and torch; elegant only to remake the table | runs (CI) |
 | [ring_fiducial](reviews/ring_fiducial/) | the fiducial arrival time and RF phase and voltage errors of the ring tracker (lumped and per-element RF) against a frozen elegant table (18 gates) | Slipstream and torch; elegant only to remake the table | runs (CI) |
+| [injector IBS](reviews/injector_ibs/) | matched off/on screen measurements, slice energy spread, kinetic emittance and numerical scans (Slipstream #24) | Slipstream; real-machine files supplied locally | runner and synthetic measurement checks; external comparison open |
 | injector | CLARA 20, 100 and 250 pC against refined ASTRA and GPT | the image, GPT archived | planned |
 
 ## Licence
